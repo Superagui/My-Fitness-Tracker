@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Macro Tracker</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0d9467"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--tx:#151a22;--mut:#6a7280;--bd:#e2e5ea;--ac:#0d9467;--p:#3b82f6;--c:#f59e0b;--f:#ec4899;--bad:#e5484d;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1218;--card:#171d26;--tx:#eef1f5;--mut:#8a93a2;--bd:#262d38;--ac:#2dd4a0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1218;--card:#171d26;--tx:#eef1f5;--mut:#8a93a2;--bd:#262d38;--ac:#2dd4a0;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:560px;margin:0 auto;padding:12px 14px 40px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:1;padding:9px;border:1px solid var(--bd);background:var(--card);color:var(--mut);border-radius:10px;font:inherit;font-weight:600}
+.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.date{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.date b{font-size:17px}
+.date button{width:38px;height:38px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:18px}
+.big{font-size:30px;font-weight:700}
+.mut{color:var(--mut);font-size:13px}
+.bar{height:8px;background:var(--bd);border-radius:6px;overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%;border-radius:6px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.meal h3{margin:0;font-size:16px}
+.ent{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-top:1px solid var(--bd);gap:8px}
+.ent button,.link{background:none;border:0;color:var(--mut);font-size:18px;padding:4px 8px}
+.link{color:var(--ac);font:inherit;font-weight:600;padding:6px 0}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:9px;padding:9px;width:100%}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.f label{font-size:12px;color:var(--mut);display:block;margin-bottom:3px}
+.f .w{grid-column:1/-1}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:600;width:100%;margin-top:8px}
+.btn.s{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}
+h2{font-size:16px;margin:0 0 4px}
+.srcs{display:flex;gap:6px;margin-top:6px}.srcs .btn{width:auto;flex:1;padding:8px;font-size:13px;margin-top:0}
+#sg{border-radius:9px;overflow:hidden;margin-top:4px}
+#sg button{display:block;width:100%;text-align:left;padding:10px;border:0;border-bottom:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit}
+</style></head>
+<body><div id="app"></div>
+<script>
+const KEY='macro-tracker-v1',MEALS=['Breakfast','Lunch','Dinner','Snacks'];
+const seed=[['Chicken breast, cooked',165,31,0,3.6],['White rice, cooked',130,2.7,28,0.3],['Eggs',143,12.6,0.7,9.5,{egg:50}],['Oats',389,16.9,66,6.9],['Olive oil',884,0,0,100,{tbsp:13.5,tsp:4.5},0.92],['Banana',89,1.1,23,0.3,{banana:118}],['Greek yogurt 0%',59,10,3.6,0.4,{pot:125}],['Salmon',208,20,0,13],
+['Egg whites',52,10.9,0.7,0.2,{'egg white':33},1.03],['Turkey breast, cooked',135,30,0,1],['Beef mince 5% fat, cooked',174,26,0,7],['Pork tenderloin, cooked',143,26,0,3.5],['Chicken thigh, skinless, cooked',209,26,0,11],['Tuna, canned in water',116,26,0,0.8,{can:120}],['Sardines, canned in oil',208,25,0,11,{can:90}],['Cod, cooked',105,23,0,0.9],['Shrimp, cooked',99,24,0.2,0.3],['Whey protein powder',400,80,8,6,{scoop:30}],['Cottage cheese',98,11,3.4,4.3],['Skyr',63,11,4,0.2,{pot:150}],['Milk, whole',61,3.2,4.8,3.3,null,1.03],['Milk, semi-skimmed',46,3.4,4.8,1.5,null,1.03],['Mozzarella, part-skim',254,24,2.8,16],['Feta',264,14,4,21],['Butter',717,0.9,0.1,81,{tbsp:14}],['Pasta, cooked',158,5.8,31,0.9],['Rice, brown, cooked',123,2.7,26,1],['Potato, boiled',87,1.9,20,0.1],['Sweet potato, baked',90,2,21,0.2],['Quinoa, cooked',120,4.4,21,1.9],['Bread, wholemeal',252,12.5,43,3.5,{slice:35}],['Bread, white',265,9,49,3.2,{slice:30}],['Lentils, cooked',116,9,20,0.4],['Chickpeas, cooked',164,8.9,27,2.6],['Black beans, cooked',132,8.9,24,0.5],['Tofu, firm',144,16,3,9],['Almonds',579,21,22,50],['Walnuts',654,15,14,65],['Peanut butter',588,25,20,50,{tbsp:16}],['Avocado',160,2,9,15,{avocado:140}],['Apple',52,0.3,14,0.2,{apple:180}],['Orange',47,0.9,12,0.1,{orange:130}],['Strawberries',32,0.7,7.7,0.3],['Blueberries',57,0.7,14,0.3],['Broccoli, cooked',35,2.4,7.2,0.4],['Spinach, raw',23,2.9,3.6,0.4],['Tomato',18,0.9,3.9,0.2,{tomato:120}],['Carrot, raw',41,0.9,10,0.2,{carrot:70}],['Cucumber',15,0.7,3.6,0.1],['Onion',40,1.1,9.3,0.1],['Bell pepper',31,1,6,0.3],['Honey',304,0.3,82,0,{tbsp:21}],['Dark chocolate 70%',598,7.8,46,43,{square:10}],['Orange juice',45,0.7,10.4,0.2,null,1.04]];
+const seedF=()=>seed.map((x,i)=>({id:'s'+i,n:x[0],k:x[1],p:x[2],c:x[3],f:x[4],u:x[5]||undefined,d:x[6]}));
+const dflt=()=>({goals:{sex:'m',age:30,h:175,w:75,act:1.55,adj:0,pk:2,fk:0.8,ok:'',op:'',oc:'',of:''},foods:seedF().sort((a,b)=>a.n.localeCompare(b.n)),hid:[],log:{}});
+let S=load(),ui={tab:'today',date:key(new Date()),add:-1};
+function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);o.hid=o.hid||[];const ids=new Set(o.foods.map(x=>x.id));seedF().forEach(x=>{if(!ids.has(x.id)){if(!o.hid.includes(x.id))o.foods.push(x)}else{const y=o.foods.find(z=>z.id===x.id);if(!y.u&&x.u)y.u=x.u;if(!y.d&&x.d)y.d=x.d}});o.foods.sort((a,b)=>a.n.localeCompare(b.n));return o}}catch(e){}return dflt()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function key(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+const r0=x=>Math.round(x),r1=x=>Math.round(x*10)/10;
+function T(){const g=S.goals,w=+g.w,bmr=10*w+6.25*g.h-5*g.age+(g.sex==='m'?5:-161),tdee=r0(bmr*g.act),auto=tdee+(+g.adj||0);
+const k=g.ok!==''?+g.ok:auto,p=g.op!==''?+g.op:r0(g.pk*w),f=g.of!==''?+g.of:r0(g.fk*w),c=g.oc!==''?+g.oc:Math.max(0,r0((k-4*p-9*f)/4));
+return{bmr:r0(bmr),tdee,auto,k:r0(k),p,c,f}}
+function tot(list){const t={k:0,p:0,c:0,f:0};list.forEach(e=>{const r=e.g/100;t.k+=e.k*r;t.p+=e.p*r;t.c+=e.c*r;t.f+=e.f*r});return t}
+function go(n){const d=new Date(ui.date+'T12:00');d.setDate(d.getDate()+n);ui.date=key(d);ui.add=-1;R()}
+function tab(t){ui.tab=t;R()}
+function setG(k,v){S.goals[k]=v;save();R()}
+const nz=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+function unitG(fd,u){return u==='g'?1:u==='ml'?(fd.d||1):((fd.u||{})[u]||1)}
+function sug(){const q=nz(document.getElementById('fs').value);ui.sel='';document.getElementById('sg').innerHTML=q?S.foods.filter(x=>nz(x.n).includes(q)).sort((a,b)=>nz(b.n).startsWith(q)-nz(a.n).startsWith(q)).slice(0,6).map(x=>`<button onclick="pick('${x.id}')">${esc(x.n)} <span class="mut">${x.k} kcal</span></button>`).join(''):''}
+function pick(id){const x=S.foods.find(f=>f.id===id);ui.sel=id;document.getElementById('fs').value=x.n;document.getElementById('sg').innerHTML='';document.getElementById('fu').innerHTML=['g','ml',...Object.keys(x.u||{})].map(u=>`<option>${esc(u)}</option>`).join('')}
+function addE(m){const v=nz(document.getElementById('fs').value),fd=S.foods.find(x=>x.id===ui.sel)||S.foods.find(x=>nz(x.n)===v),q=+document.getElementById('fg').value,u=document.getElementById('fu').value;if(!fd||!(q>0))return;const g=q*unitG(fd,u);
+(S.log[ui.date]=S.log[ui.date]||[]).push({m,n:fd.n,k:fd.k,p:fd.p,c:fd.c,f:fd.f,g,q,u});ui.sel='';ui.add=-1;save();R()}
+function delE(i){S.log[ui.date].splice(i,1);save();R()}
+function openAdd(m){ui.sel='';ui.add=ui.add===m?-1:m;R()}
+function addF(){const v=id=>document.getElementById(id).value,n=v('nn').trim();if(!n)return;
+const un=v('nu').trim(),ug=+v('ng'),fo={id:'f'+Date.now(),n,k:+v('nk')||0,p:+v('np')||0,c:+v('nc')||0,f:+v('nf')||0};if(un&&ug>0)fo.u={[un]:ug};S.foods.push(fo);S.foods.sort((a,b)=>a.n.localeCompare(b.n));save();R()}
+function delF(id){S.foods=S.foods.filter(x=>x.id!==id);if(id[0]==='s')(S.hid=S.hid||[]).push(id);save();R()}
+function bar(label,v,t,col){const pct=t>0?Math.min(100,v/t*100):0,left=r0(t-v);
+return `<div class="row"><span>${label}</span><span class="mut">${r0(v)} / ${t} · ${left>=0?left+' left':-left+' over'}</span></div><div class="bar"><i style="width:${pct}%;background:${left<0?'var(--bad)':col}"></i></div>`}
+function chart(d,t){const it=[['Calories',d.k,t.k,'--ac','kcal'],['Protein',d.p,t.p,'--p','g'],['Carbs',d.c,t.c,'--c','g'],['Fat',d.f,t.f,'--f','g']],rt=x=>x[2]>0?x[1]/x[2]:0,mx=Math.max(1.2,...it.map(rt));
+let s='<svg viewBox="0 0 320 185" width="100%" role="img" aria-label="Eaten versus goal"><style>svg text{font:11px system-ui,sans-serif;fill:var(--mut)}</style>';
+it.forEach((x,i)=>{const X=16+i*76,gh=120/mx,eh=120*rt(x)/mx,col=x[1]>x[2]?'var(--bad)':`var(${x[3]})`;
+s+=`<rect x="${X}" y="${135-gh}" width="52" height="${gh}" rx="5" style="fill:var(--bd)"/><rect x="${X}" y="${135-eh}" width="52" height="${eh}" rx="5" style="fill:${col}"/><text x="${X+26}" y="153" text-anchor="middle" style="font-weight:600;fill:var(--tx)">${x[0]}</text><text x="${X+26}" y="169" text-anchor="middle">${r0(x[1])} / ${x[2]} ${x[4]}</text>`});
+return s+'</svg><div class="mut" style="text-align:center">Grey bar = daily goal · colour = eaten so far</div>'}
+function today(){const t=T(),list=S.log[ui.date]||[],d=tot(list),dt=new Date(ui.date+'T12:00');
+let h=`<div class="date"><button onclick="go(-1)">‹</button><b>${dt.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'})}</b><button onclick="go(1)">›</button></div>`;
+h+=`<div class="card"><div class="row"><div><span class="big">${r0(d.k)}</span> <span class="mut">of ${t.k} kcal</span></div><div class="mut">Maintenance ${t.tdee}<br>Balance ${d.k-t.tdee>0?'+':''}${r0(d.k-t.tdee)}</div></div><div style="height:10px"></div>${chart(d,t)}</div>`;
+MEALS.forEach((nm,m)=>{const es=list.map((e,i)=>({e,i})).filter(x=>x.e.m===m),mt=tot(es.map(x=>x.e));
+h+=`<div class="card meal"><div class="row"><h3>${nm}</h3><span class="mut">${r0(mt.k)} kcal · P${r0(mt.p)} C${r0(mt.c)} F${r0(mt.f)}</span></div>`;
+es.forEach(({e,i})=>{const r=e.g/100;h+=`<div class="ent"><div>${esc(e.n)}<div class="mut">${e.u&&e.u!=='g'?e.q+' '+esc(e.u)+' = ':''}${r0(e.g)} g · ${r0(e.k*r)} kcal · P${r1(e.p*r)} C${r1(e.c*r)} F${r1(e.f*r)}</div></div><button onclick="delE(${i})" aria-label="Remove">×</button></div>`});
+h+=`<button class="link" onclick="openAdd(${m})">${ui.add===m?'Cancel':'+ Add food'}</button>`;
+if(ui.add===m)h+=S.foods.length?`<div class="f"><div class="w"><input id="fs" placeholder="Type a food name" oninput="sug()" autocomplete="off"><div class="srcs"><button class="btn s" onclick="onl('usda')">USDA</button><button class="btn s" onclick="onl('off')">Open Food Facts</button><button class="btn s" onclick="scan()">Scan</button></div><div id="sg"></div></div><div><input id="fg" type="number" inputmode="decimal" placeholder="Amount"></div><div><select id="fu"><option>g</option><option>ml</option></select></div></div><button class="btn" onclick="addE(${m})">Add to ${nm}</button>`:`<div class="mut">Add foods in the Foods tab first.</div>`;
+h+='</div>'});return h}
+function foods(){let h=`<div class="card"><h2>New food</h2><div class="mut">Values per 100 g</div><div class="f"><div class="w"><label>Name</label><input id="nn"></div><div><label>Calories</label><input id="nk" type="number" inputmode="decimal"></div><div><label>Protein (g)</label><input id="np" type="number" inputmode="decimal"></div><div><label>Carbs (g)</label><input id="nc" type="number" inputmode="decimal"></div><div><label>Fat (g)</label><input id="nf" type="number" inputmode="decimal"></div><div><label>Unit name (optional)</label><input id="nu" placeholder="egg, slice, scoop"></div><div><label>Grams per unit</label><input id="ng" type="number" inputmode="decimal"></div></div><button class="btn" onclick="addF()">Save food</button></div><div class="card"><h2>Your foods (${S.foods.length})</h2>`;
+S.foods.forEach(x=>{h+=`<div class="ent"><div>${esc(x.n)}<div class="mut">${x.k} kcal · P${x.p} C${x.c} F${x.f} per 100 g</div></div><button onclick="delF('${x.id}')" aria-label="Delete">×</button></div>`});return h+'</div>'}
+function goals(){const g=S.goals,t=T();
+const inp=(l,k,ph,step)=>`<div><label>${l}</label><input type="number" inputmode="decimal" step="${step||1}" value="${g[k]}" placeholder="${ph||''}" onchange="setG('${k}',this.value)"></div>`;
+const ov=(l,k,ph)=>`<div><label>${l}</label><input type="number" inputmode="decimal" value="${g[k]}" placeholder="Auto: ${ph}" onchange="setG('${k}',this.value)"></div>`;
+return `<div class="card"><h2>Body and activity</h2><div class="f"><div><label>Sex</label><select onchange="setG('sex',this.value)"><option value="m"${g.sex==='m'?' selected':''}>Male</option><option value="f"${g.sex==='f'?' selected':''}>Female</option></select></div>${inp('Age','age')}${inp('Height (cm)','h')}${inp('Weight (kg)','w','',0.1)}
+<div class="w"><label>Activity level</label><select onchange="setG('act',this.value)">${[[1.2,'Sedentary'],[1.375,'Light (1–3 days)'],[1.55,'Moderate (3–5 days)'],[1.725,'High (6–7 days)'],[1.9,'Very high (physical job + training)']].map(a=>`<option value="${a[0]}"${+g.act===a[0]?' selected':''}>${a[1]}</option>`).join('')}</select></div>
+${inp('Calorie adjustment (kcal)','adj','0')}<div></div></div>
+<div class="mut" style="margin-top:10px">BMR ${t.bmr} · Maintenance (TDEE) ${t.tdee} · Auto target ${t.auto} kcal</div></div>
+<div class="card"><h2>Macro rules</h2><div class="f">${inp('Protein (g per kg)','pk','',0.1)}${inp('Fat (g per kg)','fk','',0.1)}</div><div class="mut" style="margin-top:6px">Carbs fill the remaining calories.</div></div>
+<div class="card"><h2>Manual overrides</h2><div class="mut">Leave empty to use the automatic value.</div><div class="f">${ov('Calories','ok',t.auto)}${ov('Protein (g)','op',r0(g.pk*g.w))}${ov('Carbs (g)','oc',t.c)}${ov('Fat (g)','of',r0(g.fk*g.w))}</div></div>
+<div class="card"><h2>USDA API key</h2><div class="mut">Free at api.data.gov/signup. Without one, the shared DEMO_KEY is used and runs out quickly.</div><input value="${esc(S.key||'')}" placeholder="DEMO_KEY" onchange="S.key=this.value.trim();save()"></div><div class="card"><h2>Backup</h2><div class="mut">Data lives in this browser only. Copy the text below somewhere safe, paste it back to restore.</div><textarea id="bk" rows="4"></textarea><button class="btn s" onclick="document.getElementById('bk').value=JSON.stringify(S)">Show backup</button><button class="btn s" onclick="imp()">Import from text</button></div>`}
+function imp(){try{const o=JSON.parse(document.getElementById('bk').value);if(o&&o.goals&&o.foods&&o.log){S=o;save();R()}}catch(e){}}
+function R(){const t=ui.tab;document.getElementById('app').innerHTML=`<div class="tabs">${[['today','Today'],['foods','Foods'],['goals','Goals']].map(x=>`<button class="${t===x[0]?'on':''}" onclick="tab('${x[0]}')">${x[1]}</button>`).join('')}</div>`+(t==='today'?today():t==='foods'?foods():goals())}
+R();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script><script src="online.js"></script></body></html>
