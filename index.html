@@ -98,7 +98,7 @@ ${inp('Calorie adjustment (kcal)','adj','0')}<div></div></div>
 <div class="card"><h2>Manual overrides</h2><div class="mut">Leave empty to use the automatic value.</div><div class="f">${ov('Calories','ok',t.auto)}${ov('Protein (g)','op',r0(g.pk*g.w))}${ov('Carbs (g)','oc',t.c)}${ov('Fat (g)','of',r0(g.fk*g.w))}</div></div>
 <div class="card"><h2>USDA API key</h2><div class="mut">Free at api.data.gov/signup. Without one, the shared DEMO_KEY is used and runs out quickly.</div><input value="${esc(S.key||'')}" placeholder="DEMO_KEY" onchange="S.key=this.value.trim();save()"></div><div class="card"><h2>Backup</h2><div class="mut">Data lives in this browser only. Copy the text below somewhere safe, paste it back to restore.</div><textarea id="bk" rows="4"></textarea><button class="btn s" onclick="document.getElementById('bk').value=JSON.stringify(S)">Show backup</button><button class="btn s" onclick="imp()">Import from text</button></div>`}
 function imp(){try{const o=JSON.parse(document.getElementById('bk').value);if(o&&o.goals&&o.foods&&o.log){S=o;save();R()}}catch(e){}}
-function R(){const t=ui.tab;document.getElementById('app').innerHTML=`<div class="tabs">${[['today','Today'],['foods','Foods'],['goals','Goals']].map(x=>`<button class="${t===x[0]?'on':''}" onclick="tab('${x[0]}')">${x[1]}</button>`).join('')}</div>`+(t==='today'?today():t==='foods'?foods():goals())}
+function R(){const t=ui.tab;document.getElementById('app').innerHTML=`<div class="tabs">${[['today','Today'],['foods','Foods'],['train','Train'],['goals','Goals']].map(x=>`<button class="${t===x[0]?'on':''}" onclick="tab('${x[0]}')">${x[1]}</button>`).join('')}</div>`+(t==='today'?today():t==='foods'?foods():t==='train'?trainView():goals())}
 R();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-</script><script src="online.js"></script></body></html>
+</script><script src="online.js"></script><script src="train.js"></script></body></html>
